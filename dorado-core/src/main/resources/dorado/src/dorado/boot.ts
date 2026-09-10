@@ -37,9 +37,13 @@ interface LoadOptions {
 	contentType?: string;
 }
 
-let $import: (pkgs: string | string[], options?: (() => void) | LoadOptions | null) => void;
-let $load: (urls: string | string[], options?: string | (() => void) | LoadOptions | null) => void;
+let $import: (pkgs: string | string[], options?: (() => void) | LoadOptions | null) => Promise<void> | void;
+let $load: (urls: string | string[], options?: string | (() => void) | LoadOptions | null) => Promise<void> | void;
 const $packagesConfig: PackagesConfig = (window as any).$packagesConfig || {};
+
+// Track all pending import promises so initialization can wait for them
+const $pendingImports: Promise<void>[] = [];
+(window as any).$pendingImports = $pendingImports;
 
 const CONTEXT_TYPE: { CSS: string; JS: string } = {
 	CSS: 'text/css',
@@ -237,44 +241,30 @@ $packagesConfig.defaultContentType = $packagesConfig.defaultContentType || CONTE
 		});
 	}
 
-	function loadResourceSync(request: Request): void {
-		console.info(`sync load ${request.url}`);
-		const attrs: string = request.id ? `id="${request.id}" ` : "";
-		if (isStyleSheet(request.contentType)) {
-			document.write(`<link ${attrs} rel="stylesheet" type="${request.contentType}" href="${request.url}" />`);
-		} else if (isJavaScript(request.contentType)) {
-			document.write(`<script ${attrs} type="${request.contentType}" src="${request.url}"></script>`);
-		} else {
-			console.warn("Synchronous AJAX is deprecated and blocked by modern browsers.");
-			findHead();
-			const element: HTMLScriptElement = document.createElement("script");
-			if (request.id) element.id = request.id;
-			element.type = request.contentType;
-			fetchContent(request.url).then((content: string) => (element.text = content));
-			head.appendChild(element);
-		}
-		markRequestLoaded(request);
-	}
-
-	function loadResources(requests: Request[], callback?: (() => void) | null): void {
+	function loadResources(requests: Request[], callback?: (() => void) | null): Promise<void> | void {
 		if (!requests.length) {
 			if (callback) callback();
 			return;
 		}
 
+		// Always use async loading - no more document.write sync
+		const promise = requests.reduce((promise: Promise<void>, request: Request) => {
+			return promise.then(() => loadResourceAsync(request));
+		}, Promise.resolve());
+
 		if (callback) {
-			requests.reduce((promise: Promise<void>, request: Request) => {
-				return promise.then(() => loadResourceAsync(request));
-			}, Promise.resolve()).then(callback).catch((err: Error) => {
+			promise.then(callback).catch((err: Error) => {
 				console.error(err.message);
 			});
 		} else {
-			if (/loaded|complete/.test(document.readyState)) {
-				console.error("Cannot load script synchronously after the document is ready. Please provide a callback function.");
-			} else {
-				requests.forEach((req: Request) => loadResourceSync(req));
-			}
+			// Track this promise so initialization can wait
+			$pendingImports.push(promise);
+			promise.catch((err: Error) => {
+				console.error(err.message);
+			});
 		}
+
+		return promise;
 	}
 
 	// --- 暴露的全局 API ---

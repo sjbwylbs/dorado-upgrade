@@ -5172,31 +5172,47 @@ let AUTO_APPEND_TO_TOPVIEW = true;
 			isInIFrame = true;
 		}
 		let doInitDorado = function() {
-			dorado.fireOnInit();
-			topView.onReady();
-			let oldWidth = $fly(window).width(),
-				oldHeight = $fly(window).height();
-			$fly(window).on("pagehide", function() {
-				dorado.windowClosed = true;
-				if (!topView._destroyed) {
-					topView.destroy();
-				}
-			});
-			let oldResize = window.onresize,
-				keyboardVisible;
-			window.onresize = function() {
-				oldResize && oldResize.apply(window, arguments);
-				let control = dorado.widget.getFocusedControl();
-				while (control) {
-					if (control instanceof dorado.widget.AbstractEditor) {
-						control.post();
+			// Wait for all pending imports to complete before initialization
+			const pendingImports = (window as any).$pendingImports || [];
+			if (pendingImports.length > 0) {
+				Promise.all(pendingImports).then(function() {
+					// Clear the pending imports array
+					pendingImports.length = 0;
+					performInit();
+				}).catch(function(err) {
+					console.error("Error waiting for imports:", err);
+					performInit();
+				});
+			} else {
+				performInit();
+			}
+
+			function performInit() {
+				dorado.fireOnInit();
+				topView.onReady();
+				let oldWidth = $fly(window).width(),
+					oldHeight = $fly(window).height();
+				$fly(window).on("pagehide", function() {
+					dorado.windowClosed = true;
+					if (!topView._destroyed) {
+						topView.destroy();
 					}
-					control = control._focusParent || control._parent;
-				}
-				if (dorado.Browser.isTouch) {
-					let width = $fly(window).width(),
-						height = $fly(window).height();
-					if (
+				});
+				let oldResize = window.onresize,
+					keyboardVisible;
+				window.onresize = function() {
+					oldResize && oldResize.apply(window, arguments);
+					let control = dorado.widget.getFocusedControl();
+					while (control) {
+						if (control instanceof dorado.widget.AbstractEditor) {
+							control.post();
+						}
+						control = control._focusParent || control._parent;
+					}
+					if (dorado.Browser.isTouch) {
+						let width = $fly(window).width(),
+							height = $fly(window).height();
+						if (
 						(oldWidth === undefined && oldHeight === undefined) ||
 						(width !== oldWidth && height !== oldHeight)
 					) {
@@ -5233,6 +5249,7 @@ let AUTO_APPEND_TO_TOPVIEW = true;
 				});
 			}
 			dorado.fireAfterInit();
+			}
 		};
 		let rootViewport = {
 			init: function(fn: any, scope: any) {

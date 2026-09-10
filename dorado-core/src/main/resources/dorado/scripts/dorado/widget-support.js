@@ -4895,61 +4895,78 @@ let AUTO_APPEND_TO_TOPVIEW = true;
             isInIFrame = true;
         }
         let doInitDorado = function () {
-            dorado.fireOnInit();
-            topView.onReady();
-            let oldWidth = $fly(window).width(), oldHeight = $fly(window).height();
-            $fly(window).on("pagehide", function () {
-                dorado.windowClosed = true;
-                if (!topView._destroyed) {
-                    topView.destroy();
-                }
-            });
-            let oldResize = window.onresize, keyboardVisible;
-            window.onresize = function () {
-                oldResize && oldResize.apply(window, arguments);
-                let control = dorado.widget.getFocusedControl();
-                while (control) {
-                    if (control instanceof dorado.widget.AbstractEditor) {
-                        control.post();
+            // Wait for all pending imports to complete before initialization
+            const pendingImports = window.$pendingImports || [];
+            if (pendingImports.length > 0) {
+                Promise.all(pendingImports).then(function () {
+                    // Clear the pending imports array
+                    pendingImports.length = 0;
+                    performInit();
+                }).catch(function (err) {
+                    console.error("Error waiting for imports:", err);
+                    performInit();
+                });
+            }
+            else {
+                performInit();
+            }
+            function performInit() {
+                dorado.fireOnInit();
+                topView.onReady();
+                let oldWidth = $fly(window).width(), oldHeight = $fly(window).height();
+                $fly(window).on("pagehide", function () {
+                    dorado.windowClosed = true;
+                    if (!topView._destroyed) {
+                        topView.destroy();
                     }
-                    control = control._focusParent || control._parent;
-                }
-                if (dorado.Browser.isTouch) {
-                    let width = $fly(window).width(), height = $fly(window).height();
-                    if ((oldWidth === undefined && oldHeight === undefined) ||
-                        (width !== oldWidth && height !== oldHeight)) {
-                        resizeTopView();
+                });
+                let oldResize = window.onresize, keyboardVisible;
+                window.onresize = function () {
+                    oldResize && oldResize.apply(window, arguments);
+                    let control = dorado.widget.getFocusedControl();
+                    while (control) {
+                        if (control instanceof dorado.widget.AbstractEditor) {
+                            control.post();
+                        }
+                        control = control._focusParent || control._parent;
                     }
-                    else {
-                        if (dorado.Browser.miui &&
-                            !keyboardVisible &&
-                            Math.abs(height - oldHeight) < 100) {
+                    if (dorado.Browser.isTouch) {
+                        let width = $fly(window).width(), height = $fly(window).height();
+                        if ((oldWidth === undefined && oldHeight === undefined) ||
+                            (width !== oldWidth && height !== oldHeight)) {
                             resizeTopView();
                         }
                         else {
-                            if (dorado.Browser.android &&
-                                Math.abs(height - oldHeight) > 100) {
-                                keyboardVisible = height - oldHeight < 0;
-                                dorado.fireResizeCallback(keyboardVisible);
+                            if (dorado.Browser.miui &&
+                                !keyboardVisible &&
+                                Math.abs(height - oldHeight) < 100) {
+                                resizeTopView();
+                            }
+                            else {
+                                if (dorado.Browser.android &&
+                                    Math.abs(height - oldHeight) > 100) {
+                                    keyboardVisible = height - oldHeight < 0;
+                                    dorado.fireResizeCallback(keyboardVisible);
+                                }
                             }
                         }
+                        oldWidth = width;
+                        oldHeight = height;
                     }
-                    oldWidth = width;
-                    oldHeight = height;
+                    else {
+                        resizeTopView();
+                    }
+                };
+                if (dorado.Browser.isTouch) {
+                    $fly(window).bind("orientationchange", function () {
+                        resizeTopView();
+                    });
+                    $fly(document).bind("touchmove", function (event) {
+                        event.preventDefault();
+                    });
                 }
-                else {
-                    resizeTopView();
-                }
-            };
-            if (dorado.Browser.isTouch) {
-                $fly(window).bind("orientationchange", function () {
-                    resizeTopView();
-                });
-                $fly(document).bind("touchmove", function (event) {
-                    event.preventDefault();
-                });
+                dorado.fireAfterInit();
             }
-            dorado.fireAfterInit();
         };
         let rootViewport = {
             init: function (fn, scope) {
