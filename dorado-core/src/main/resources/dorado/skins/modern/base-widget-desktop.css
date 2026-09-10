@@ -52,7 +52,6 @@
 }
 .d-button-disabled .button-left .d-icon {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-button-trigger .button-left {
   margin: 0 21px 0 3px;
@@ -318,7 +317,6 @@
   font-size: 1%;
   height: 10px;
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-menu .overflow-bottom-arrow {
   display: none;
@@ -326,13 +324,11 @@
   font-size: 1%;
   height: 10px;
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-menu-overflow .overflow-top-arrow,
 .d-menu-overflow .overflow-bottom-arrow {
   display: block;
   opacity: 1;
-  filter: alpha(opacity=100);
 }
 .d-menu .no-content-group {
   display: none;
@@ -417,7 +413,6 @@
 }
 .d-menu .group-content .menu-item-disabled .d-icon {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-menu .group-content .menu-item-separator {
   margin: 4px 2px;
@@ -523,7 +518,6 @@
 }
 .d-tabbar > .tabs-wrap > .tabs > .tab-disabled .d-icon {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-tabbar > .tabs-wrap > .tabs > .tab-disabled .caption {
   color: #919191;
@@ -539,7 +533,6 @@
 }
 .d-tabbar .left-button-disabled {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-tabbar .right-button {
   position: absolute;
@@ -552,7 +545,6 @@
 }
 .d-tabbar .right-button-disabled {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-tabbar .menu-button {
   position: absolute;
@@ -565,7 +557,6 @@
 }
 .d-tabbar .menu-button-disabled {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-tabbar {
   background-color: #ededed;
@@ -860,7 +851,6 @@
 }
 .d-tabcolumn > .tabs-wrap > .tabs > .tab-disabled .d-icon {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-tabcolumn > .tabs-wrap > .tabs > .tab-disabled .caption {
   color: #919191;
@@ -873,7 +863,6 @@
 }
 .d-tabcolumn .top-button-disabled {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-tabcolumn .bottom-button {
   cursor: pointer;
@@ -883,7 +872,6 @@
 }
 .d-tabcolumn .bottom-button-disabled {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-tabcolumn-vtext {
   height: auto;
@@ -1539,7 +1527,6 @@
 }
 .d-accordion .d-section-disabled .d-section .d-section-caption-bar .caption-bar-icon {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-accordion .d-section-disabled .d-section .d-section-caption-bar .caption {
   color: #919191;
@@ -1884,7 +1871,6 @@
 .d-splitter-dragging {
   background: #000000 !important;
   opacity: 0.3;
-  filter: alpha(opacity=30);
 }
 .d-split-panel .splitter {
   color: #000000;

@@ -170,19 +170,16 @@
   background-color: #ffffff;
   cursor: e-resize;
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-grid-col-resize-helper {
   border-left: 1px #a1a1a1 solid;
   border-right: 1px #a1a1a1 solid;
   background-color: grey;
   opacity: 0.25;
-  filter: alpha(opacity=25);
 }
 .d-grid-col-drag-helper {
   cursor: pointer;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-grid-menu-sort-asc {
   background-image: url(../../resources/icons/silk/sort-asc.png);
@@ -229,7 +226,6 @@
   border-left: 1px #d4d4d4 solid;
   background: url(grid/header-option-indicator.png) no-repeat center center;
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-grid .filter-bar .filter-bar-cell {
   background: url(grid/filterbar-bg.png) repeat-x;
@@ -296,7 +292,6 @@
 .d-grid .float-filter-panel {
   background-image: url(grid/float-filter-panel.png);
   opacity: 0.9;
-  filter: alpha(opacity=90);
 }
 .d-grid.d-grid-focused {
   border: 1px #7b7b7b solid;
@@ -324,12 +319,10 @@
   width: 20px;
   height: 20px;
   opacity: 0.4;
-  filter: alpha(opacity=40);
   background-image: url(../../resources/icons/silk/delete.png);
   background-repeat: no-repeat;
   background-position: center center;
 }
 .d-criterion-panel .d-criterion .delete-button-hover {
   opacity: 1;
-  filter: alpha(opacity=100);
 }

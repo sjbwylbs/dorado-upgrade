@@ -1886,15 +1886,7 @@ dorado.widget.RadioGroup = $extend(dorado.widget.AbstractDataEditor, {
 			this._useBlankText = !this._focused && text === "" && this._blankText;
 			if (this._textDom) {
 				if (this._useBlankText) {
-					if (
-						dorado.Browser.msie &&
-						dorado.Browser.version < 9 &&
-						this._textDom.getAttribute("type") === "password"
-					) {
-						this._useBlankText = false;
-					} else {
-						text = this._blankText;
-					}
+					text = this._blankText;
 				}
 				$fly(this._textDom).toggleClass("blank-text", !!this._useBlankText);
 				if (
@@ -2189,12 +2181,7 @@ dorado.widget.RadioGroup = $extend(dorado.widget.AbstractDataEditor, {
 					textDom.type = "number";
 				}
 			}
-			if (dorado.Browser.msie && dorado.Browser.version > 7) {
-				textDom.style.top = 0;
-				textDom.style.position = "absolute";
-			} else {
-				textDom.style.padding = 0;
-			}
+			textDom.style.padding = 0;
 			if (dorado.Browser.isTouch) {
 				textDom.setAttribute("form", dorado.widget.editor.GET_DEAMON_FORM().id);
 			}
@@ -2353,12 +2340,7 @@ dorado.widget.RadioGroup = $extend(dorado.widget.AbstractDataEditor, {
 			let textDom = document.createElement("INPUT");
 			textDom.className = "editor";
 			textDom.type = "password";
-			if (dorado.Browser.msie && dorado.Browser.version > 7) {
-				textDom.style.top = 0;
-				textDom.style.position = "absolute";
-			} else {
-				textDom.style.padding = 0;
-			}
+			textDom.style.padding = 0;
 			return textDom;
 		},
 		doOnFocus: function() {
@@ -2423,9 +2405,6 @@ dorado.widget.RadioGroup = $extend(dorado.widget.AbstractDataEditor, {
 				this._modernScroller = $DomUtils.modernScroll(this._textDom, {
 					listenContentSize: true,
 				});
-			}
-			if (dorado.Browser.msie && dorado.Browser.version < 8) {
-				this.doOnAttachToDocument = this.doOnResize;
 			}
 			return dom;
 		},
@@ -2509,13 +2488,8 @@ dorado.widget.RadioGroup = $extend(dorado.widget.AbstractDataEditor, {
 				if (triggerPanel) {
 					triggerPanel.style.display = "none";
 				}
-				if (dorado.Browser.msie && dorado.Browser.version < 9) {
-					this.doOnResize = this.resizeTextDom;
-					this.resizeTextDom();
-				} else {
-					this._textDomWrapper.style.width = "100%";
-					delete this.doOnResize;
-				}
+				this._textDomWrapper.style.width = "100%";
+				delete this.doOnResize;
 			}
 		},
 		resizeTextDom: function() {
@@ -2530,9 +2504,6 @@ dorado.widget.RadioGroup = $extend(dorado.widget.AbstractDataEditor, {
 			if (w > 0 && h > 0) {
 				this._textDomWrapper.style.width = w + "px";
 				this._textDomWrapper.style.height = h + "px";
-				if (dorado.Browser.msie && dorado.Browser.version < 8) {
-					this._textDom.style.height = h + "px";
-				}
 			}
 		},
 		doOnKeyDown: function(evt: any) {
@@ -3914,12 +3885,8 @@ dorado.widget.DropDown.findDropDown = function(control: any) {
 						}
 					} else {
 						$fly(labelEl).outerWidth(this._labelWidth);
-						if (dorado.Browser.msie && dorado.Browser.version < 7) {
-							contentEl.style.marginLeft = this._labelWidth + "px";
-						} else {
-							contentEl.style.marginLeft =
-								this._labelWidth + this._labelSpacing + "px";
-						}
+						contentEl.style.marginLeft =
+							this._labelWidth + this._labelSpacing + "px";
 					}
 				}
 				if (hintEl) {

@@ -27,9 +27,6 @@ dorado.widget.DropDownBox = $extend(dorado.widget.FloatContainer, {
     EVENTS: { onDropDownBoxShow: {} },
     _constructor: function (config) {
         $invokeSuper.call(this, arguments);
-        if (dorado.Browser.msie && dorado.Browser.version < 9) {
-            this._showAnimateType = "none";
-        }
     },
     createDom: function () {
         let dom = $invokeSuper.call(this);
@@ -2362,13 +2359,7 @@ dorado.widget.CustomDropDown = $extend(dorado.widget.DropDown, {
             let textDom = document.createElement("INPUT");
             textDom.className = "editor";
             textDom.imeMode = "disabled";
-            if (dorado.Browser.msie && dorado.Browser.version > 7) {
-                textDom.style.top = 0;
-                textDom.style.position = "absolute";
-            }
-            else {
-                textDom.style.padding = 0;
-            }
+            textDom.style.padding = 0;
             return textDom;
         },
         doGetText: function () {

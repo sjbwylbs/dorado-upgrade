@@ -17,7 +17,6 @@
   text-align: center;
   background: url(list/preparing-indicator-bg.png) no-repeat center center;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-list-dragging-item {
   white-space: nowrap;
@@ -33,7 +32,6 @@
 .d-list-loading .mask {
   background: #808080;
   opacity: 0.05;
-  filter: alpha(opacity=5);
 }
 .d-list-loading .tip {
   width: 200px;

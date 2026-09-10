@@ -27,14 +27,10 @@
   height: 20px;
   line-height: 1px;
   display: inline-block;
-  *display: inline;
-  *zoom: 1;
   cursor: pointer;
 }
 .d-icon-button .d-icon {
   display: inline-block;
-  *display: inline;
-  *zoom: 1;
 }
 .d-icon-button-hover {
   background-position: -20px 0;
@@ -53,7 +49,6 @@
 }
 .d-icon-button-disabled .d-icon {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-icon-button-trigger-hover {
   background-position: -108px 0;
@@ -234,12 +229,6 @@
   right: -12px;
   top: 10.5px;
   background-position: -54px 0;
-}
-.d-ie6 .d-tip .tip-content .tip-icon {
-  left: -24px;
-}
-.d-ie6 .d-tip-arrow-bottom .arrow {
-  bottom: -24px;
 }
 .d-tip {
   color: #000000;

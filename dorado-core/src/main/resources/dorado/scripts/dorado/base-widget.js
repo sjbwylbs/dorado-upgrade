@@ -1504,13 +1504,7 @@ dorado.widget.AbstractButton = $extend([dorado.widget.Control, dorado.widget.Act
                             doms.iframe.contentWindow.dorado.cleanContentOnClose = true;
                             doms.iframe.contentWindow.dorado.Exception.IGNORE_ALL_EXCEPTIONS = true;
                         }
-                        if (dorado.Browser.msie) {
-                            doms.iframe.contentWindow.close();
-                            CollectGarbage();
-                        }
-                        else {
-                            doms.iframe.contentWindow.close();
-                        }
+                        doms.iframe.contentWindow.close();
                     }
                     else {
                         frame.replaceUrl(null);
@@ -1557,9 +1551,7 @@ dorado.widget.AbstractButton = $extend([dorado.widget.Control, dorado.widget.Act
             let frame = this, doms = frame._doms, iframe = doms.iframe;
             $fly(iframe).on('load', function () {
                 $fly(doms.loadingCover).css("display", "none");
-                if (!(dorado.Browser.msie && dorado.Browser.version === 6)) {
-                    $fly(iframe).removeClass("hidden");
-                }
+                $fly(iframe).removeClass("hidden");
                 if (!frame.isActualVisible()) {
                     frame._notifyResizeOnVisible = true;
                     frame.onActualVisibleChange();
@@ -1608,10 +1600,6 @@ dorado.widget.AbstractButton = $extend([dorado.widget.Control, dorado.widget.Act
             }
         }, reload: function () {
             let frame = this;
-            if (dorado.Browser.msie && dorado.Browser.version < 8) {
-                frame.releaseCurrentPage();
-                frame.replaceUrl(null);
-            }
             frame.replaceUrl(frame._path);
         }, onActualVisibleChange: function () {
             function resizeSubView(subView) {
@@ -2024,7 +2012,7 @@ dorado.widget.ProgressBar = $extend([dorado.widget.Control, dorado.widget.Proper
             height: { independent: true },
             visible: { defaultValue: false },
             shadowMode: { defaultValue: "none", skipRefresh: true },
-            animateType: { defaultValue: dorado.Browser.msie ? "none" : "fade", skipRefresh: true },
+            animateType: { defaultValue: "fade", skipRefresh: true },
             focusAfterShow: { defaultValue: false },
             caption: {},
             text: {},

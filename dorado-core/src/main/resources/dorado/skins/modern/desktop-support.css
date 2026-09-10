@@ -16,16 +16,13 @@
 .d-modern-scroller .slider {
   background: #000000;
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-modern-scroller-expand .track {
   background: #000000;
   opacity: 0.05;
-  filter: alpha(opacity=5);
 }
 .d-modern-scroller-expand .slider {
   opacity: 0.25;
-  filter: alpha(opacity=25);
 }
 .d-task-group {
   position: absolute;
@@ -120,7 +117,6 @@
   height: 24px;
   cursor: pointer;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-dragging-indicator .accept-icon {
   line-height: 20px;
@@ -134,7 +130,6 @@
   font-size: 200%;
   color: #07c181;
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-dragging-indicator .accept-icon:before {
   content: "\f00c";
@@ -157,7 +152,6 @@
 .d-dragging-indicator .content-container {
   position: absolute;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-dragging-indicator .default-content {
   width: 50px;

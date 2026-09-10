@@ -396,21 +396,6 @@
 			}
 		},
 		doOnResize: function() {
-			if (dorado.Browser.msie && dorado.Browser.version < 7) {
-				let button = this,
-					dom = button._dom,
-					width = button.getRealWidth();
-				if (dom && width != null) {
-					$fly(dom).width(width);
-					let leftWidth =
-						dom.offsetWidth -
-						button._doms.buttonRight.offsetWidth -
-						parseInt($fly(button._doms.buttonLeft).css("margin-left"), 10);
-					if (leftWidth > 0) {
-						$fly(button._doms.buttonLeft).outerWidth(leftWidth);
-					}
-				}
-			}
 		},
 		onDisabledChange: function() {
 			let button = this,
@@ -1513,9 +1498,6 @@
 				doms = menu._doms;
 			if (dom) {
 				menu._overflowing = false;
-				if (dorado.Browser.msie && dorado.Browser.version === 6) {
-					$fly(dom).css("width", "");
-				}
 				$fly(dom).css("height", "").removeClass(GROUP_OVERFLOW_CLASS);
 				$fly(doms.groupContent).scrollTop(0).css("height", "");
 			}
@@ -1535,12 +1517,7 @@
 						$fly(doms.overflowTopArrow).outerHeight() -
 						$fly(doms.overflowBottomArrow).outerHeight(),
 					contentWidth = $fly(dom).width();
-				if (dorado.Browser.msie && dorado.Browser.version === 6) {
-					$fly(dom).width(contentWidth);
-					$fly(doms.groupContent).outerHeight(contentHeight);
-				} else {
-					$fly(doms.groupContent).outerHeight(contentHeight);
-				}
+				$fly(doms.groupContent).outerHeight(contentHeight);
 				$fly([doms.overflowTopArrow, doms.overflowBottomArrow]).outerWidth(
 					contentWidth,
 				);
@@ -1655,10 +1632,8 @@
 						itemBottom = itemTop + itemHeight,
 						contentHeight = $fly(doms.groupContent).innerHeight(),
 						viewBottom = contentHeight + viewTop;
-					if (!dorado.Browser.msie) {
-						itemTop = itemTop - contentTop;
-						itemBottom = itemTop + itemHeight;
-					}
+					itemTop = itemTop - contentTop;
+					itemBottom = itemTop + itemHeight;
 					if (itemTop < viewTop) {
 						$fly(doms.groupContent).prop("scrollTop", itemTop);
 					} else {
@@ -3120,11 +3095,6 @@ dorado.widget.Slider = $extend(dorado.widget.Control, {
 			tabcolumn._doms = doms;
 			if (tabcolumn._verticalText) {
 				jDom.addClass(tabcolumn._className + "-vtext");
-				if (dorado.Browser.msie && dorado.Browser.version === 6) {
-					jDom.addClass(
-						tabcolumn._className + "-vtext-" + tabcolumn._tabPlacement,
-					);
-				}
 			}
 			jDom.addClass(
 				tabcolumn._tabPlacement === "left"
@@ -4054,9 +4024,6 @@ dorado.widget.AbstractPanel = $extend(dorado.widget.Container, {
 				button.setActualVisible(collapsed);
 			}
 		}
-		if (doms && dorado.Browser.msie && dorado.Browser.version < 8) {
-			$fly(doms.body).css("zoom", "1");
-		}
 		$invokeSuper.call(this, arguments);
 	},
 	doSetCollapsed: function(collapsed: any, animate: any) {
@@ -4068,9 +4035,6 @@ dorado.widget.AbstractPanel = $extend(dorado.widget.Container, {
 		}
 		function onCollapsedChange(panel: any, collapsed: any) {
 			panel._doOnResize(collapsed);
-			if (dorado.Browser.msie && !collapsed) {
-				$fly(panel.getContentContainer()).css("zoom", 1);
-			}
 			panel.notifySizeChange(false, true);
 			panel.fireEvent("onCollapsedChange", panel);
 		}
@@ -4887,18 +4851,10 @@ dorado.widget.TabControl = $extend(dorado.widget.TabBar, {
 		if (dom) {
 			let tabbarDom = tabcontrol._tabbarDom,
 				cardDom = tabcontrol._cardBook._dom;
-			if (dorado.Browser.msie && dorado.Browser.version === 6) {
-				if (value === "top") {
-					dom.appendChild(cardDom);
-				} else {
-					dom.insertBefore(cardDom, tabbarDom);
-				}
+			if (value === "top") {
+				dom.insertBefore(tabbarDom, cardDom);
 			} else {
-				if (value === "top") {
-					dom.insertBefore(tabbarDom, cardDom);
-				} else {
-					dom.appendChild(tabbarDom);
-				}
+				dom.appendChild(tabbarDom);
 			}
 		}
 		return true;
@@ -5036,18 +4992,10 @@ dorado.widget.VerticalTabControl = $extend(dorado.widget.TabColumn, {
 		if (dom) {
 			let tabcolumnDom = tabcolumnControl._tabcolumnDom,
 				cardDom = tabcolumnControl._cardBook._dom;
-			if (dorado.Browser.msie && dorado.Browser.version === 6) {
-				if (value === "left") {
-					dom.appendChild(cardDom);
-				} else {
-					dom.insertBefore(cardDom, tabcolumnDom);
-				}
+			if (value === "left") {
+				dom.insertBefore(tabcolumnDom, cardDom);
 			} else {
-				if (value === "left") {
-					dom.insertBefore(tabcolumnDom, cardDom);
-				} else {
-					dom.appendChild(tabcolumnDom);
-				}
+				dom.appendChild(tabcolumnDom);
 			}
 		}
 		return true;
@@ -5552,13 +5500,6 @@ dorado.widget.CaptionBar = $extend(dorado.widget.Control, {
 					dialog.bind("beforeShow", function(self: any, arg: any) {
 						let dom = self._dom;
 						$fly(dom).width(dorado.MessageBox.maxWidth);
-						if (dorado.Browser.msie && dom.offsetWidth === 0) {
-							arg.processDefault = false;
-							setTimeout(function() {
-								self.show();
-							}, 100);
-							return;
-						}
 						let doms = self._doms,
 							contentWidth =
 								$fly(doms.msgText).outerWidth(true) +
@@ -5822,8 +5763,7 @@ dorado.widget.CaptionBar = $extend(dorado.widget.Control, {
 		ATTRIBUTES: {
 			className: { defaultValue: "d-split-panel" },
 			animate: {
-				defaultValue:
-					dorado.Browser.msie && dorado.Browser.version < 9 ? false : true,
+				defaultValue: true,
 			},
 			direction: {
 				defaultValue: "left",
@@ -6312,31 +6252,6 @@ dorado.widget.CaptionBar = $extend(dorado.widget.Control, {
 			});
 			return dom;
 		},
-		initObjectShimForIE: function() {
-			if (
-				!dorado.Browser.msie ||
-				!dorado.useObjectShim ||
-				this._objectShimInited
-			) {
-				return;
-			}
-			let iframe = $DomUtils.xCreate({
-				tagName: "iframe",
-				style: {
-					position: "absolute",
-					visibility: "inherit",
-					top: 0,
-					left: 0,
-					width: "100%",
-					height: "100%",
-					zIndex: -1,
-					filter: "progid:DXImageTransform.Microsoft.Alpha(style=0,opacity=0)",
-				},
-				src: "about:blank",
-			});
-			this._doms.splitter.appendChild(iframe);
-			this._objectShimInited = true;
-		},
 		doSetCollapsed: function(collapsed: any, callback: any, slience: any) {
 			let panel = this,
 				dom = panel._dom,
@@ -6531,7 +6446,6 @@ dorado.widget.CaptionBar = $extend(dorado.widget.Control, {
 			if (mainControl) {
 				mainControl.render(doms.mainPanel);
 			}
-			panel.initObjectShimForIE();
 		},
 		refreshDom: function(dom: any) {
 			$invokeSuper.call(this, arguments);
@@ -7392,8 +7306,7 @@ dorado.widget.Section = $extend(dorado.widget.Control, {
 		ATTRIBUTES: {
 			className: { defaultValue: "d-accordion" },
 			animate: {
-				defaultValue:
-					dorado.Browser.msie && dorado.Browser.version < 9 ? false : true,
+				defaultValue: true,
 			},
 			sections: {
 				innerComponent: "Section",
@@ -8150,13 +8063,6 @@ dorado.widget.ToolBar = $extend(dorado.widget.Control, {
 			items = toolbar._items,
 			lastChild = doms.toolbarLeft.lastChild,
 			overflow = false;
-		if (dorado.Browser.msie && items) {
-			items.each(function(item: any) {
-				if (item instanceof dorado.widget.TextEditor) {
-					item.resetDimension();
-				}
-			});
-		}
 		if (lastChild && lastChild.offsetLeft === 0) {
 			let childrens = doms.toolbarLeft.children;
 			for (let i = childrens.length - 1; i >= 0; i--) {
@@ -8595,7 +8501,7 @@ dorado.widget.FloatPanel = $extend(
 			heightRatio: 1,
 		},
 	};
-	let useDraggingFakeDialog = dorado.Browser.msie && dorado.Browser.version < 9;
+	let useDraggingFakeDialog = false;
 	let fakeDialog,
 		fullWindowDialogs = [];
 	dorado.bindResize(function() {
@@ -8679,7 +8585,7 @@ dorado.widget.FloatPanel = $extend(
 			},
 			closeable: { defaultValue: true },
 			shadowMode: { defaultValue: "frame", skipRefresh: true },
-			animateType: { defaultValue: dorado.Browser.msie ? "none" : "zoom" },
+			animateType: { defaultValue: "zoom" },
 		},
 		EVENTS: {
 			beforeMaximize: {},
@@ -8894,33 +8800,9 @@ dorado.widget.FloatPanel = $extend(
 							captionBarHeight -
 							buttonPanelHeight,
 					);
-					if (dorado.Browser.msie && dorado.Browser.version === 6) {
-						$fly([
-							doms.bodyWrap,
-							doms.header,
-							dialog.footer,
-							doms.headerCenter,
-							doms.bodyLeft,
-							doms.bodyRight,
-						])
-							.css("zoom", "")
-							.css("zoom", 1);
-					}
 				}
 			} else {
 				$fly(doms.contentPanel).css("height", "");
-				if (dorado.Browser.msie && dorado.Browser.version === 6) {
-					$fly([
-						doms.bodyWrap,
-						doms.header,
-						dialog.footer,
-						doms.headerCenter,
-						doms.bodyLeft,
-						doms.bodyRight,
-					])
-						.css("zoom", "")
-						.css("zoom", 1);
-				}
 			}
 			$fly(dom).css("height", "");
 			if (typeof width === "number" && width > 0) {

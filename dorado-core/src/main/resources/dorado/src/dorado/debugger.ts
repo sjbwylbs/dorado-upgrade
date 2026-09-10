@@ -477,24 +477,13 @@ dorado.debug.initProcedures.push(function () {
 												errorMsg: "CSP-compliant mode: Dynamic code execution is not supported.",
 											});
 										} catch (e) {
-											let errorMsg;
-											if (!dorado.Browser.msie) {
-												errorMsg =
-													"name: " +
-													e.name +
-													"\nmessage: " +
-													e.message +
-													"\nstack: " +
-													e.stack;
-											} else {
-												errorMsg =
-													"name: " +
-													e.name +
-													"\nerrorNumber: " +
-													(e.number & 65535) +
-													"\nmessage: " +
-													e.message;
-											}
+											let errorMsg =
+												"name: " +
+												e.name +
+												"\nmessage: " +
+												e.message +
+												"\nstack: " +
+												e.stack;
 											panel.fireEvent("onRunCodeError", panel, {
 												errorMsg: errorMsg,
 											});

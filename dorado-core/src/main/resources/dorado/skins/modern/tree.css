@@ -134,7 +134,6 @@
   background-position: -19px center;
   height: 100%;
   opacity: 0.6;
-  filter: alpha(opacity=60);
 }
 .d-tree-node .d-checkbox-icononly {
   position: relative;

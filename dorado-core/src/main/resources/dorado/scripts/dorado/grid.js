@@ -306,9 +306,6 @@
                     }
                 }
                 row.style.height = "";
-                if (dorado.Browser.msie && dorado.Browser.version === 8) {
-                    $fly(row).addClass("fix-valign-bug");
-                }
             }
             for (let i = 0; i < dataColumns.length; i++) {
                 let col = dataColumns[i];
@@ -372,13 +369,7 @@
                             }
                             else {
                                 if (fh > 0) {
-                                    if (dorado.Browser.msie && dorado.Browser.version === 8) {
-                                        row.style.height = fh + "px";
-                                        $fly(row).toggleClass("fix-valign-bug");
-                                    }
-                                    else {
-                                        row.style.height = fh + "px";
-                                    }
+                                    row.style.height = fh + "px";
                                 }
                             }
                         }
@@ -876,18 +867,9 @@
             }
         }, resize: function () {
             let dom = this.getDom(), control = this.getEditorControl();
-            let ie6 = (dorado.Browser.msie && dorado.Browser.version < 7);
-            if (control) {
-                if (ie6) {
-                    control.getDom().style.display = "none";
-                }
-            }
             $invokeSuper.call(this);
             if (control) {
                 let w = dom.clientWidth, h = dom.clientHeight;
-                if (ie6) {
-                    control.getDom().style.display = "";
-                }
                 control.set({ width: w, height: h }, { tryNextOnError: true });
                 control.refresh();
             }
@@ -2352,7 +2334,7 @@
                 fixedInnerGrid._forceRefreshRearRows = this._forceRefreshRearRows;
                 fixedInnerGrid._ignoreItemTimestamp = ignoreItemTimestamp;
                 fixedInnerGrid.refreshDom(innerGrid.getDom());
-                let scrollLeft = ((dorado.Browser.msie && dorado.Browser.version < 7) ? fixedInnerGridWrapper.firstChild : fixedInnerGridWrapper).offsetWidth;
+                let scrollLeft = fixedInnerGridWrapper.offsetWidth;
                 if (scrollLeft >= divScroll.clientWidth) {
                     fixedInnerGridWrapper.style.overflowX = "hidden";
                     fixedInnerGridWrapper.style.width = divScroll.clientWidth + "px";
@@ -2402,13 +2384,7 @@
             if (!columns.length) {
                 return;
             }
-            let clientWidth;
-            if (dorado.Browser.msie) {
-                clientWidth = (this._domMode === 0) ? this._dom.offsetWidth : this._divScroll.offsetWidth;
-            }
-            else {
-                clientWidth = (this._domMode === 0) ? this._dom.clientWidth : this._divScroll.clientWidth;
-            }
+            let clientWidth = (this._domMode === 0) ? this._dom.clientWidth : this._divScroll.clientWidth;
             if (!clientWidth) {
                 return;
             }
@@ -2647,14 +2623,7 @@
                     break;
             }
             if (this._editing && !this._currentCellEditor && this._currentColumn) {
-                if (dorado.Browser.msie && dorado.Browser.version <= 8) {
-                    $setTimeout(this, function () {
-                        this.showCellEditor(this._currentColumn);
-                    }, 0);
-                }
-                else {
-                    this.showCellEditor(this._currentColumn);
-                }
+                this.showCellEditor(this._currentColumn);
             }
             return retValue;
         }, doInnerGridSetCurrentRow: function (innerGrid, itemId) {
@@ -3171,22 +3140,12 @@
                 let panel = this.getFloatFilterPanel(), filterBar = this._innerGrid._filterBarRow;
                 let $panel = $fly(panel);
                 $panel.hide().top(filterBar.offsetTop + filterBar.offsetHeight - 1);
-                if (dorado.Browser.msie && dorado.Browser.version < 7) {
-                    $panel.show();
-                }
-                else {
-                    $panel.slideDown("fast");
-                }
+                $panel.slideDown("fast");
             }
         }, hideFilterPanel: function () {
             dorado.Toolkits.cancelDelayedAction(this, "$filterPanelTimerId");
             let panel = this.getFloatFilterPanel(), filterBar = this._innerGrid._filterBarRow;
-            if (dorado.Browser.msie && dorado.Browser.version < 7) {
-                $fly(panel).hide();
-            }
-            else {
-                $fly(panel).slideUp("slow");
-            }
+            $fly(panel).slideUp("slow");
         }, getDraggableOptions: function (dom) {
             let options = $invokeSuper.call(this, arguments);
             if (dom === this._dom) {
@@ -3438,14 +3397,8 @@
                 for (let i = 0; i < structure.length; i++) {
                     let cellInfos = structure[i];
                     let row = $DomUtils.getOrCreateChild(headerTBody, i, function () {
-                        let row = document.createElement("TR"), offset = 0;
-                        if (dorado.Browser.msie && dorado.Browser.version < 8 && cellInfos.length === 0) {
-                            offset = structure.length * 2;
-                        }
-                        row.style.height = (grid._headerRowHeight + offset) + "px";
-                        if (dorado.Browser.msie && dorado.Browser.version < 7) {
-                            row.style.position = "static";
-                        }
+                        let row = document.createElement("TR");
+                        row.style.height = grid._headerRowHeight + "px";
                         return row;
                     });
                     let self = this;
@@ -3480,9 +3433,6 @@
                         cell.className = "header";
                         cell.colSpan = cellInfo.colSpan;
                         cell.rowSpan = cellInfo.rowSpan || (structure.length - i);
-                        if (dorado.Browser.msie && dorado.Browser.version < 7) {
-                            cell.style.position = "static";
-                        }
                         cell.align = col._headerAlign;
                         let $cell = $fly(cell);
                         if ($cell.data("selectionMenuBinded")) {
@@ -3764,13 +3714,7 @@
                     let row = this._itemDomMap[rowHeightInfos.unmatched[i]];
                     if (row) {
                         let h = rowHeightInfos.rows[rowHeightInfos.unmatched[i]];
-                        if (dorado.Browser.msie && dorado.Browser.version === 8) {
-                            row.style.height = h + "px";
-                            $fly(row).toggleClass("fix-row-bug");
-                        }
-                        else {
-                            row.style.height = h + "px";
-                        }
+                        row.style.height = h + "px";
                     }
                 }
                 rowHeightInfos.unmatched = [];
@@ -3820,13 +3764,7 @@
                 return;
             }
             let h = this.grid._rowHeightInfos.rows[itemId];
-            if (dorado.Browser.msie && dorado.Browser.version === 8) {
-                row.style.height = h + "px";
-                $fly(row).toggleClass("fix-row-bug");
-            }
-            else {
-                row.style.height = h + "px";
-            }
+            row.style.height = h + "px";
         }, setYScrollPos: function (ratio) {
             let container = this._container, scrollTop = Math.round((container.scrollHeight - container.clientHeight) * ratio);
             if (scrollTop !== container.scrollTop) {

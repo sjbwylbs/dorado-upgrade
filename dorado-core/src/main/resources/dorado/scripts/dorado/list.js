@@ -2,7 +2,7 @@
 // @ts-nocheck
 /// <reference path="globals.d.ts" />
 (function () {
-    let TABLE_HEIGHT_ADJUST = (dorado.Browser.msie) ? -1 : 0;
+    let TABLE_HEIGHT_ADJUST = 0;
     dorado.widget.RowList = $extend(dorado.widget.ViewPortList, { $className: "dorado.widget.RowList", ATTRIBUTES: { rowHeight: { defaultValue: dorado.Browser.isTouch ? ($setting["touch.ListBox.defaultRowHeight"] || 30) : ($setting["widget.ListBox.defaultRowHeight"] || 22) }, highlightCurrentRow: { defaultValue: true, skipRefresh: true, setter: function (v) {
                     this._highlightCurrentRow = v;
                     if (this._currentRow) {
@@ -107,24 +107,6 @@
                                 }
                             }
                             this.replaceSelection(removed, added);
-                        }
-                    }
-                }
-                if (dorado.Browser.msie) {
-                    let tbody = this._dataTBody;
-                    try {
-                        let cell = $DomUtils.findParent(evt.target, function (parentNode) {
-                            return parentNode.parentNode.parentNode === tbody;
-                        }, true);
-                        if (cell) {
-                            ((cell.firstChild && cell.firstChild.nodeType === 1) ? cell.firstChild : cell).focus();
-                        }
-                    }
-                    catch (e) {
-                        try {
-                            evt.target.focus();
-                        }
-                        catch (e) {
                         }
                     }
                 }
@@ -542,9 +524,6 @@
             }
         }, createDom: function () {
             let dom = $invokeSuper.call(this, arguments);
-            if (dorado.Browser.msie && dorado.Browser.version >= 8) {
-                dom.hideFocus = true;
-            }
             if (this._useNativeScrollbars) {
                 $fly(this._container).css("overflow", "auto");
             }

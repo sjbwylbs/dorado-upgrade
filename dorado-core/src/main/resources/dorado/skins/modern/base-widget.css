@@ -40,7 +40,6 @@
 }
 .d-icon-button-disabled .d-icon {
   opacity: 0.4;
-  filter: alpha(opacity=40);
 }
 .d-icon-button {
   -webkit-border-radius: 26px;

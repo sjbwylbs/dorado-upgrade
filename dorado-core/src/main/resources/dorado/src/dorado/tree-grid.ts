@@ -166,12 +166,6 @@
 			resize: function () {
 				let dom = this.getDom(),
 					control = this.getEditorControl();
-				let ie6 = dorado.Browser.msie && dorado.Browser.version < 7;
-				if (control) {
-					if (ie6) {
-						control.getDom().style.display = "none";
-					}
-				}
 				let cell = this.cell,
 					$gridDom = jQuery(this.grid.getDom());
 				if (!dom || !cell) {
@@ -203,9 +197,6 @@
 				if (control) {
 					let w = dom.clientWidth,
 						h = dom.clientHeight;
-					if (ie6) {
-						control.getDom().style.display = "";
-					}
 					control.set("width", w);
 					if (!control.ATTRIBUTES.height.independent) {
 						control.set("height", h);

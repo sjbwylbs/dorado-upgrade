@@ -30,7 +30,7 @@
         palette: ["fff", "000"],
         selectionPalette: [],
         disabled: false,
-    }, spectrums = [], IE = !!/msie/i.exec(window.navigator.userAgent), rgbaSupport = (function () {
+    }, spectrums = [], rgbaSupport = (function () {
         function contains(str, substr) {
             return !!~("" + str).indexOf(substr);
         }
@@ -48,12 +48,6 @@
         "<div class='sp-dd'></div>",
         "</div>",
     ].join(""), markup = (function () {
-        let gradientFix = "";
-        if (IE) {
-            for (let i = 1; i <= 6; i++) {
-                gradientFix += "<div class='sp-" + i + "'></div>";
-            }
-        }
         return [
             "<div class='sp-container sp-hidden'>",
             "<div class='sp-palette-container'>",
@@ -74,7 +68,6 @@
             "</div>",
             "<div class='sp-hue'>",
             "<div class='sp-slider'></div>",
-            gradientFix,
             "</div>",
             "</div>",
             "<div class='sp-alpha'><div class='sp-alpha-inner'><div class='sp-alpha-handle'></div></div></div>",
@@ -164,9 +157,6 @@
             reflow();
         }
         function initialize() {
-            if (IE) {
-                container.find("*:not(input)").attr("unselectable", "on");
-            }
             applyOptions();
             if (shouldReplace) {
                 boundElement.after(replacer).hide();
@@ -308,9 +298,7 @@
                 }
                 return false;
             }
-            let paletteEvent = IE
-                ? "mousedown.spectrum"
-                : "click.spectrum touchstart.spectrum";
+            let paletteEvent = "click.spectrum touchstart.spectrum";
             paletteContainer.delegate(".sp-thumb-el", paletteEvent, palletElementClick);
             initialColorContainer.delegate(".sp-thumb-el:nth-child(1)", paletteEvent, { ignore: true }, palletElementClick);
         }
@@ -532,15 +520,9 @@
                     rgb.a = 0;
                     let realAlpha = tinycolor(rgb).toRgbString();
                     let gradient = "linear-gradient(left, " + realAlpha + ", " + realHex + ")";
-                    if (IE) {
-                        alphaSliderInner.css("filter", tinycolor(realAlpha).toFilter({ gradientType: 1 }, realHex));
-                    }
-                    else {
-                        alphaSliderInner.css("background", "-webkit-" + gradient);
-                        alphaSliderInner.css("background", "-moz-" + gradient);
-                        alphaSliderInner.css("background", "-ms-" + gradient);
-                        alphaSliderInner.css("background", gradient);
-                    }
+                    alphaSliderInner.css("background", "-webkit-" + gradient);
+                    alphaSliderInner.css("background", "-moz-" + gradient);
+                    alphaSliderInner.css("background", gradient);
                 }
                 displayColor = realColor.toString(format);
             }
@@ -709,9 +691,6 @@
         }
         function move(e) {
             if (dragging) {
-                if (IE && document.documentMode < 9 && !e.button) {
-                    return stop();
-                }
                 let touches = e.originalEvent.touches;
                 let pageX = touches ? touches[0].pageX : e.pageX;
                 let pageY = touches ? touches[0].pageY : e.pageY;

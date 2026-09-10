@@ -2125,17 +2125,7 @@ dorado.widget.PropertyDataControl = $extend(dorado.widget.DataControl, {
                     let target = evt.srcElement || evt.target;
                     if (target !== lastMouseDownTarget ||
                         new Date() - lastMouseDownTimestamp > 500) {
-                        if (dorado.Browser.msie && dorado.Browser.version < 10) {
-                            let nodeName = target && target.nodeName.toLowerCase();
-                            if (nodeName !== "input" &&
-                                nodeName !== "textarea" &&
-                                nodeName !== "select") {
-                                dorado.widget.setFocusedControl(self);
-                            }
-                        }
-                        else {
-                            dorado.widget.setFocusedControl(self);
-                        }
+                        dorado.widget.setFocusedControl(self);
                         lastMouseDownTarget = target;
                         lastMouseDownTimestamp = new Date();
                     }
@@ -3110,30 +3100,8 @@ dorado.dequeue = function (namespace) {
                     dorado.widget.Control.SKIP_REFRESH_ON_VISIBLE = false;
                     control.setActualVisible(oldActualVisible);
                 }
-                control.initObjectShimForIE();
                 control.doShow.apply(control, [options]);
             });
-        },
-        initObjectShimForIE: function () {
-            if (!dorado.useObjectShim || this._objectShimInited) {
-                return;
-            }
-            let iframe = $DomUtils.xCreate({
-                tagName: "iframe",
-                style: {
-                    position: "absolute",
-                    visibility: "inherit",
-                    top: 0,
-                    left: 0,
-                    width: "100%",
-                    height: "100%",
-                    zIndex: -1,
-                    filter: "progid:DXImageTransform.Microsoft.Alpha(style=0,opacity=0)",
-                },
-                src: "about:blank",
-            });
-            this._dom.appendChild(iframe);
-            this._objectShimInited = true;
         },
         doShow: function (options) {
             let control = this, dom = control.getDom(), anim = true, handleModal = true;
@@ -3305,14 +3273,8 @@ dorado.dequeue = function (namespace) {
                         focusParent = focusParent._focusParent || focusParent._parent;
                     }
                 }
-                if (focused && dorado.Browser.msie) {
-                    dorado.widget.Control.IGNORE_FOCUSIN_EVENT = true;
-                }
                 if (control.doHide) {
                     control.doHide.apply(control, args);
-                }
-                if (focused && dorado.Browser.msie) {
-                    dorado.widget.Control.IGNORE_FOCUSIN_EVENT = false;
                 }
             });
         },
@@ -3975,9 +3937,6 @@ dorado.dequeue = function (namespace) {
                         }, 50);
                     });
                 }
-                if (dorado.Browser.msie && dorado.Browser.version < 8) {
-                    $fly(contentCt).addClass("d-relative");
-                }
                 if (container._containerUi) {
                     $fly(contentCt).addClass("d-container-ui-" + container._containerUi);
                 }
@@ -4216,11 +4175,6 @@ dorado.widget.HtmlContainer = $extend(dorado.widget.Container, {
                 while (div.firstChild) {
                     let node = div.firstChild;
                     div.removeChild(node);
-                    if (dorado.Browser.msie && node.nodeType === 3) {
-                        let span = document.createElement("SPAN");
-                        span.appendChild(node);
-                        node = span;
-                    }
                     doms.push(node);
                 }
             }
@@ -4876,25 +4830,20 @@ let AUTO_APPEND_TO_TOPVIEW = true;
             }
         }
         else {
-            if (b.msie) {
-                cls = "d-ie";
+            if (b.mozilla) {
+                cls = "d-mozilla";
             }
             else {
-                if (b.mozilla) {
-                    cls = "d-mozilla";
+                if (b.chrome) {
+                    cls = "d-chrome";
                 }
                 else {
-                    if (b.chrome) {
-                        cls = "d-chrome";
+                    if (b.safari) {
+                        cls = "d-safari";
                     }
                     else {
-                        if (b.safari) {
-                            cls = "d-safari";
-                        }
-                        else {
-                            if (b.opera) {
-                                cls = "d-opera";
-                            }
+                        if (b.opera) {
+                            cls = "d-opera";
                         }
                     }
                 }

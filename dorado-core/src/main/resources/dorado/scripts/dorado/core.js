@@ -102,7 +102,7 @@
     let matched, browser;
     jQuery.uaMatch = function (ua) {
         ua = ua.toLowerCase();
-        let match = /(chrome)[ \/]([\w.]+)/.exec(ua) || /(webkit)[ \/]([\w.]+)/.exec(ua) || /(opera)(?:.*version|)[ \/]([\w.]+)/.exec(ua) || /(msie) ([\w.]+)/.exec(ua) || /(trident).*rv\:([\w.]+)/.exec(ua) || ua.indexOf("compatible") < 0 && /(mozilla)(?:.*? rv:([\w.]+)|)/.exec(ua) || [];
+        let match = /(chrome)[ \/]([\w.]+)/.exec(ua) || /(webkit)[ \/]([\w.]+)/.exec(ua) || /(opera)(?:.*version|)[ \/]([\w.]+)/.exec(ua) || ua.indexOf("compatible") < 0 && /(mozilla)(?:.*? rv:([\w.]+)|)/.exec(ua) || [];
         return { browser: match[1] || "", version: match[2] || "0" };
     };
     matched = jQuery.uaMatch(navigator.userAgent);
@@ -117,11 +117,6 @@
     else {
         if (browser.webkit) {
             browser.safari = true;
-        }
-        else {
-            if (browser.trident) {
-                browser.msie = true;
-            }
         }
     }
     jQuery.browser = browser;
@@ -148,7 +143,7 @@
     let flyableArray = $();
     $fly = function (elems) {
         if (elems instanceof Array) {
-            if ((dorado.Browser.mozilla && dorado.Browser.version >= 2) || dorado.Browser.msie) {
+            if (dorado.Browser.mozilla && dorado.Browser.version >= 2) {
                 for (let i = flyableArray.length - 1; i >= 0; i--) {
                     delete flyableArray[i];
                 }
@@ -514,7 +509,7 @@ dorado.Core = { VERSION: "8.0.0", newId: function () {
         return doClone(obj, deep);
     } };
 (function () {
-    window.$create = (dorado.Browser.msie && dorado.Browser.version < 9) ? document.createElement : function (arg) {
+    window.$create = function (arg) {
         return document.createElement(arg);
     };
     window.$scopify = dorado.Core.scopify;
@@ -845,7 +840,7 @@ dorado.Core = { VERSION: "8.0.0", newId: function () {
 })();
 dorado.AbstractException = $class({ $className: "dorado.AbstractException", constructor: function () {
         dorado.Exception.EXCEPTION_STACK.push(this);
-        if (dorado.Browser.msie || dorado.Browser.mozilla) {
+        if (dorado.Browser.mozilla) {
             window.onerror = function (message, url, line) {
                 let result = false;
                 if (dorado.Exception.EXCEPTION_STACK.length > 0) {
@@ -2964,19 +2959,8 @@ dorado.util.ObjectPool.OBJECT_POOLS = [];
             return toJSON(template);
         } };
 })();
-dorado.util.AjaxConnectionPool = new dorado.util.ObjectPool({ activeX: ["MSXML2.XMLHTTP.6.0", "MSXML2.XMLHTTP.5.0", "MSXML2.XMLHTTP.4.0", "MSXML2.XMLHTTP.3.0", "MSXML2.XMLHTTP", "Microsoft.XMLHTTP"], _createXMLHttpRequest: function () {
-        try {
-            return new XMLHttpRequest();
-        }
-        catch (e) {
-            for (let i = 0; i < this.activeX.length; ++i) {
-                try {
-                    return new ActiveXObject(this.activeX[i]);
-                }
-                catch (e) {
-                }
-            }
-        }
+dorado.util.AjaxConnectionPool = new dorado.util.ObjectPool({ _createXMLHttpRequest: function () {
+        return new XMLHttpRequest();
     }, makeObject: function () {
         return { conn: this._createXMLHttpRequest() };
     }, passivateObject: function (connObj) {
@@ -3347,22 +3331,8 @@ dorado.util.AjaxEngine = $extend([dorado.AttributeSupport, dorado.EventSupport],
 dorado.util.AjaxEngine._parseXml = function (xml) {
     let xmlDoc = null;
     try {
-        if (dorado.Browser.msie) {
-            let activeX = ["MSXML2.DOMDocument", "MSXML.DOMDocument"];
-            for (let i = 0; i < activeX.length; ++i) {
-                try {
-                    xmlDoc = new ActiveXObject(activeX[i]);
-                    break;
-                }
-                catch (e) {
-                }
-            }
-            xmlDoc.loadXML(xml);
-        }
-        else {
-            let parser = new DOMParser();
-            xmlDoc = parser.parseFromString(xml, "text/xml");
-        }
+        let parser = new DOMParser();
+        xmlDoc = parser.parseFromString(xml, "text/xml");
     }
     finally {
         return xmlDoc;
@@ -3596,7 +3566,7 @@ window.$map = function (obj) {
             }
             return div;
         }, getOwnerWindow: function (node) {
-            return dorado.Browser.msie ? node.ownerDocument.parentWindow : node.ownerDocument.defaultView;
+            return node.ownerDocument.defaultView;
         }, isOwnerOf: function (node, owner) {
             while (true) {
                 node = node.parentNode;
@@ -3722,12 +3692,7 @@ window.$map = function (obj) {
             tagName = tagName.toUpperCase();
             let content = template.content;
             let el;
-            if (dorado.Core.msie && tagName === "INPUT" && template.type) {
-                el = document.createElement("<" + tagName + " type=\"" + template.type + "\"/>");
-            }
-            else {
-                el = document.createElement(tagName);
-            }
+            el = document.createElement(tagName);
             let jqEl = jQuery(el);
             el = setAttrs(el, template, jqEl);
             if (content != null) {
@@ -4049,43 +4014,23 @@ window.$map = function (obj) {
             }
             return { left: finalLeft, top: finalTop }; //, 0:finalLeft, 1:finalTop};
         }, disableUserSelection: function (element) {
-            if (dorado.Browser.msie) {
-                $fly(element).bind("selectstart.disableUserSelection", onSelectStart);
-            }
-            else {
-                element.style.MozUserSelect = "none";
-                element.style.KhtmlUserSelect = "none";
-                element.style.webkitUserSelect = "none";
-                element.style.OUserSelect = "none";
-                element.unselectable = "on";
-            }
+            element.style.userSelect = "none";
+            element.style.MozUserSelect = "none";
+            element.style.webkitUserSelect = "none";
+            element.unselectable = "on";
         }, enableUserSelection: function (element) {
-            if (dorado.Browser.msie) {
-                $fly(element).unbind("selectstart.disableUserSelection");
-            }
-            else {
-                element.style.MozUserSelect = "";
-                element.style.KhtmlUserSelect = "";
-                element.style.webkitUserSelect = "";
-                element.style.OUserSelect = "";
-                element.unselectable = "";
-            }
+            element.style.userSelect = "";
+            element.style.MozUserSelect = "";
+            element.style.webkitUserSelect = "";
+            element.unselectable = "";
         }, bringToFront: function (dom, radius) {
-            if (dorado.Browser.msie) {
-                maxZIndex += 2;
-            }
-            else {
-                maxZIndex += 1;
-            }
+            maxZIndex += 1;
             let zIndex = maxZIndex + (radius || 0);
             if (dom) {
                 dom.style.zIndex = zIndex;
             }
             return zIndex;
         } };
-    function onSelectStart() {
-        return false;
-    }
     function getRect(element) {
         if (element) {
             let width, height;
@@ -4151,9 +4096,6 @@ window.$map = function (obj) {
     }
 })();
 jQuery.fn.shadow = function (options) {
-    if (dorado.Browser.msie && dorado.Browser.version < 9) {
-        return this;
-    }
     options = options || {};
     let mode = options.mode || "drop";
     switch (mode.toLowerCase()) {
@@ -4170,9 +4112,6 @@ jQuery.fn.shadow = function (options) {
     return this;
 };
 jQuery.fn.unshadow = function (options) {
-    if (dorado.Browser.msie && dorado.Browser.version < 9) {
-        return this;
-    }
     options = options || {};
     let mode = options.mode || "drop";
     switch (mode.toLowerCase()) {
@@ -4319,7 +4258,7 @@ jQuery.fn.unshadow = function (options) {
     $.fn.fullWindow = function (options) {
         let self = this;
         if (self.length === 1) {
-            let dom = self[0], containBlock = dom.parentNode, parentsOverflow = [], parentsPositioned = false, parentsPosition = [];
+            let dom = self[0], containBlock = dom.parentNode, parentsOverflow = [];
             function doFilter() {
                 if (this === document.body || (/(auto|scroll|hidden)/).test(jQuery.css(this, "overflow") + jQuery.css(this, "overflow-y"))) {
                     parentsOverflow.push({ parent: this, overflow: jQuery.css(this, "overflow"), overflowY: jQuery.css(this, "overflow-y"), scrollTop: this.scrollTop });
@@ -4328,15 +4267,6 @@ jQuery.fn.unshadow = function (options) {
                     $this.prop("scrollTop", 0).css({ overflow: overflowValue, overflowY: overflowValue });
                     if ($this.mousewheel) {
                         $this.mousewheel(disableMouseWheel);
-                    }
-                }
-                if (!parentsPositioned && dorado.Browser.msie && dorado.Browser.version <= 7) {
-                    if (this === document.body || (/(relative|absolute)/).test(jQuery.css(this, "position"))) {
-                        if (jQuery.css(this, "z-index") === "") {
-                            parentsPosition.push(this);
-                            parentsPositioned = true;
-                            jQuery(this).css("z-index", 100);
-                        }
                     }
                 }
             }
@@ -4365,13 +4295,8 @@ jQuery.fn.unshadow = function (options) {
             }
             jQuery.data(dom, "fullWindow.backupStyle", backupStyle);
             jQuery.data(dom, "fullWindow.parentsOverflow", parentsOverflow);
-            jQuery.data(dom, "fullWindow.parentsPosition", parentsPosition);
             jQuery.data(dom, "fullWindow.backupSize", { width: self.outerWidth(), height: self.outerHeight() });
             self.css(targetStyle).bringToFront();
-            if (dorado.Browser.msie && dorado.Browser.msie <= 7) {
-                jQuery(".d-dialog .button-panel").css("visibility", "hidden");
-                jQuery(".d-dialog .dialog-footer").css("visibility", "hidden");
-            }
             let callback = options.callback;
             if (callback) {
                 callback({ width: docWidth, height: docHeight });
@@ -4384,7 +4309,7 @@ jQuery.fn.unshadow = function (options) {
         if (self.length === 1) {
             options = options || {};
             let dom = self[0], callback = options.callback;
-            let backupStyle = jQuery.data(dom, "fullWindow.backupStyle"), backupSize = jQuery.data(dom, "fullWindow.backupSize"), parentsOverflow = jQuery.data(dom, "fullWindow.parentsOverflow"), parentsPosition = jQuery.data(dom, "fullWindow.parentsPosition");
+            let backupStyle = jQuery.data(dom, "fullWindow.backupStyle"), backupSize = jQuery.data(dom, "fullWindow.backupSize"), parentsOverflow = jQuery.data(dom, "fullWindow.parentsOverflow");
             if (backupStyle) {
                 self.css(backupStyle);
             }
@@ -4401,35 +4326,14 @@ jQuery.fn.unshadow = function (options) {
                     }
                 }
             }
-            if (parentsPosition) {
-                for (let i = 0, j = parentsPosition.length; i < j; i++) {
-                    let parentPosition = parentsPosition[i];
-                    jQuery(parentPosition).css("z-index", "");
-                }
-            }
-            if (dorado.Browser.msie && dorado.Browser.msie <= 7) {
-                jQuery(".d-dialog .button-panel").css("visibility", "");
-                jQuery(".d-dialog .dialog-footer").css("visibility", "");
-            }
             jQuery.data(dom, "fullWindow.backupStyle", null);
             jQuery.data(dom, "fullWindow.backupSize", null);
             jQuery.data(dom, "fullWindow.parentsOverflow", null);
         }
         return this;
     };
-    let hashTimerInited = false, storedHash;
     $.fn.hashchange = function (fn) {
         this.bind("hashchange", fn);
-        if (!hashTimerInited && jQuery.browser.msie && jQuery.browser.version < 8) {
-            hashTimerInited = true;
-            let storedHash = window.location.hash;
-            window.setInterval(function () {
-                if (window.location.hash !== storedHash) {
-                    storedHash = window.location.hash;
-                    $(window).trigger("hashchange");
-                }
-            }, 100);
-        }
     };
 })(jQuery);
 jQuery.fn.xCreate = function (template, arg, options) {
@@ -4795,23 +4699,18 @@ jQuery.fn.xCreate = function (template, arg, options) {
     let isFunction = function (value) {
         return ({}).toString.call(value) === "[object Function]";
     };
-    let vendor = (/webkit/i).test(navigator.appVersion) ? "webkit" : (/firefox/i).test(navigator.userAgent) ? "moz" : (/trident/i).test(navigator.userAgent) ? "ms" : "opera" in window ? "o" : "", cssVendor = "-" + vendor + "-", TRANSITION = cssVendor + "transition", TRANSFORM = cssVendor + "transform", TRANSFORMORIGIN = cssVendor + "transform-origin", BACKFACEVISIBILITY = cssVendor + "backface-visibility";
+    let vendor = (/webkit/i).test(navigator.appVersion) ? "webkit" : (/firefox/i).test(navigator.userAgent) ? "moz" : "opera" in window ? "o" : "", cssVendor = "-" + vendor + "-", TRANSITION = cssVendor + "transition", TRANSFORM = cssVendor + "transform", TRANSFORMORIGIN = cssVendor + "transform-origin", BACKFACEVISIBILITY = cssVendor + "backface-visibility";
     let transitionEnd = "transitionEnd";
     if (jQuery.browser.webkit) {
         transitionEnd = "webkitTransitionEnd";
     }
     else {
-        if (jQuery.browser.msie) {
-            transitionEnd = "msTransitionEnd";
+        if (jQuery.browser.mozilla) {
+            transitionEnd = "transitionend";
         }
         else {
-            if (jQuery.browser.mozilla) {
-                transitionEnd = "transitionend";
-            }
-            else {
-                if (jQuery.browser.opera) {
-                    transitionEnd = "oTransitionEnd";
-                }
+            if (jQuery.browser.opera) {
+                transitionEnd = "oTransitionEnd";
             }
         }
     }
@@ -4969,7 +4868,7 @@ jQuery.fn.xCreate = function (template, arg, options) {
         return this;
     };
     let getWin = function (elem) {
-        return (elem && ("scrollTo" in elem) && elem["document"]) ? elem : elem && elem.nodeType === 9 ? elem.defaultView || elem.parentWindow : elem === undefined ? window : false;
+        return (elem && ("scrollTo" in elem) && elem["document"]) ? elem : elem && elem.nodeType === 9 ? elem.defaultView : elem === undefined ? window : false;
     }, SCROLL_TO = "scrollTo", DOCUMENT = "document";
     jQuery.fn.scrollIntoView = function (container, top, hscroll) {
         let self = this, elem;
@@ -5359,12 +5258,7 @@ dorado.RenderableElement = $extend(dorado.AttributeSupport, { $className: "dorad
                     if (i > 0) {
                         let attr = jQuery.trim(section.substring(0, i));
                         let value = jQuery.trim(section.substring(i + 1));
-                        if (dorado.Browser.msie && attr.toLowerCase() === "filter") {
-                            dom.style.filter = value;
-                        }
-                        else {
-                            map[attr] = value;
-                        }
+                        map[attr] = value;
                     }
                 });
                 style = map;
@@ -5927,7 +5821,7 @@ dorado.ModalManager = { _controlStack: [], getMask: function () {
                         }
                     };
                 };
-                if (!dorado.Browser.msie && evt.target === maskDom) {
+                if (evt.target === maskDom) {
                     let stack = manager._controlStack, stackEl = stack[stack.length - 1], dom;
                     if (stackEl) {
                         dom = stackEl.dom;
@@ -5960,24 +5854,8 @@ dorado.ModalManager = { _controlStack: [], getMask: function () {
     }, resizeMask: function () {
         let manager = dorado.ModalManager, maskDom = manager._dom;
         if (maskDom) {
-            let doc = maskDom.ownerDocument, bodyHeight = $fly(doc).height(), bodyWidth;
-            if (dorado.Browser.msie) {
-                if (dorado.Browser.version === 6) {
-                    bodyWidth = $fly(doc).width() - (parseInt($fly(doc.body).css("margin-left"), 10) || 0) - (parseInt($fly(doc.body).css("margin-right"), 10) || 0);
-                    $fly(maskDom).width(bodyWidth - 2).height(bodyHeight - 4);
-                }
-                else {
-                    if (dorado.Browser.version === 7) {
-                        $fly(maskDom).height(bodyHeight);
-                    }
-                    else {
-                        $fly(maskDom).height(bodyHeight - 4);
-                    }
-                }
-            }
-            else {
-                $fly(maskDom).height(bodyHeight - 4);
-            }
+            let doc = maskDom.ownerDocument, bodyHeight = $fly(doc).height();
+            $fly(maskDom).height(bodyHeight - 4);
         }
     }, show: function (dom, maskClass) {
         let manager = dorado.ModalManager, stack = manager._controlStack, maskDom = manager.getMask();
@@ -6377,15 +6255,10 @@ dorado.util.TaskGroupPanel = $extend(dorado.RenderableElement, { $className: "do
             scroller.expanded = true;
             let $dom = $(scroller.dom);
             $dom.addClass("d-modern-scroller-expand");
-            if (dorado.Browser.msie && dorado.Browser.version < 7) {
-                $dom.css(animOptions);
-            }
-            else {
-                scroller.duringAnimation = true;
-                $dom.animate(animOptions, 0, function () {
-                    scroller.duringAnimation = false;
-                });
-            }
+            scroller.duringAnimation = true;
+            $dom.animate(animOptions, 0, function () {
+                scroller.duringAnimation = false;
+            });
         }, unexpand: function () {
             let scroller = this;
             dorado.Toolkits.setDelayedAction(scroller, "$expandTimerId", function () {
@@ -6397,18 +6270,12 @@ dorado.util.TaskGroupPanel = $extend(dorado.RenderableElement, { $className: "do
                     animOptions = { width: SCROLLER_SIZE };
                 }
                 let $dom = $(scroller.dom);
-                if (dorado.Browser.msie && dorado.Browser.version < 7) {
-                    $dom.css(animOptions);
+                scroller.duringAnimation = true;
+                $dom.animate(animOptions, 300, function () {
                     scroller.expanded = false;
-                }
-                else {
-                    scroller.duringAnimation = true;
-                    $dom.animate(animOptions, 300, function () {
-                        scroller.expanded = false;
-                        scroller.duringAnimation = false;
-                        $dom.removeClass("d-modern-scroller-expand");
-                    });
-                }
+                    scroller.duringAnimation = false;
+                    $dom.removeClass("d-modern-scroller-expand");
+                });
             }, 700);
         }, update: function () {
             let scroller = this, container = scroller.container;
@@ -6423,16 +6290,11 @@ dorado.util.TaskGroupPanel = $extend(dorado.RenderableElement, { $className: "do
                         dom.style.zIndex = 9999;
                         dom.style.bottom = 0;
                         dom.style.left = 0;
-                        if (!dorado.Browser.msie || dorado.Browser.version !== 6) {
-                            dom.style.width = "100%";
-                        }
+                        dom.style.width = "100%";
                         container.parentNode.appendChild(dom);
                     }
                     else {
                         dom.style.display = "";
-                    }
-                    if (dorado.Browser.msie && dorado.Browser.version === 6) {
-                        dom.style.width = container.offsetWidth + "px";
                     }
                     let trackSize = container.offsetWidth - SCROLLER_PADDING * 2;
                     let slider = scroller.doms.slider;
@@ -6446,11 +6308,6 @@ dorado.util.TaskGroupPanel = $extend(dorado.RenderableElement, { $className: "do
                     slider.style.width = Math.round(sliderSize) + "px";
                 }
                 else {
-                    if (dorado.Browser.msie && dorado.Browser.version === 9 && container.offsetWidth > 0) {
-                        setTimeout(function () {
-                            scroller.update();
-                        }, 0);
-                    }
                     if (dom) {
                         dom.style.display = "none";
                     }
@@ -6463,16 +6320,11 @@ dorado.util.TaskGroupPanel = $extend(dorado.RenderableElement, { $className: "do
                         dom.style.zIndex = 9999;
                         dom.style.top = 0;
                         dom.style.right = 0;
-                        if (!dorado.Browser.msie || dorado.Browser.version !== 6) {
-                            dom.style.height = "100%";
-                        }
+                        dom.style.height = "100%";
                         container.parentNode.appendChild(dom);
                     }
                     else {
                         dom.style.display = "";
-                    }
-                    if (dorado.Browser.msie && dorado.Browser.version === 6) {
-                        dom.style.height = container.offsetHeight + "px";
                     }
                     let trackSize = container.offsetHeight - SCROLLER_PADDING * 2;
                     let slider = scroller.doms.slider;
@@ -6486,11 +6338,6 @@ dorado.util.TaskGroupPanel = $extend(dorado.RenderableElement, { $className: "do
                     slider.style.height = Math.round(sliderSize) + "px";
                 }
                 else {
-                    if (dorado.Browser.msie && dorado.Browser.version === 9 && container.offsetHeight > 0) {
-                        setTimeout(function () {
-                            scroller.update();
-                        }, 0);
-                    }
                     if (dom) {
                         dom.style.display = "none";
                     }

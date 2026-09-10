@@ -608,12 +608,7 @@
             let table = dom, row = this._row, containerDom = table.parentNode;
             let domCache = this.domCache || {}, newDomCache = this.domCache = {};
             let padding = parseInt(this._padding) || 0, regionPadding = this._regionPadding || 0;
-            if (dorado.Browser.msie && dorado.Browser.version < 8) {
-                table.style.margin = padding + "px";
-            }
-            else {
-                table.style.padding = padding + "px";
-            }
+            table.style.padding = padding + "px";
             let clientSize = this._container.getContentContainerSize();
             let clientWidth = clientSize[0], clientHeight = clientSize[1];
             if (clientWidth > 10000) {
@@ -795,12 +790,7 @@
             let table = dom, tbody = this._tbody;
             let domCache = this.domCache || {}, newDomCache = this.domCache = {};
             let padding = parseInt(this._padding) || 0, regionPadding = this._regionPadding || 0;
-            if (dorado.Browser.msie && dorado.Browser.version < 8) {
-                table.style.margin = padding + "px";
-            }
-            else {
-                table.style.padding = padding + "px";
-            }
+            table.style.padding = padding + "px";
             let clientSize = this._container.getContentContainerSize();
             let clientWidth = clientSize[0], clientHeight = clientSize[1];
             if (clientWidth > 10000) {
@@ -875,14 +865,7 @@
                 }
                 let w, div, isNewRow = false;
                 if (!row) {
-                    row = $DomUtils.xCreate({ tagName: "TR", content: { tagName: "TD", content: (function () {
-                                if (dorado.Browser.msie && dorado.Browser.version < 8) {
-                                    return undefined;
-                                }
-                                else {
-                                    return { tagName: "DIV", className: "d-fix-text-align", style: !dorado.Browser.webkit ? "zoom:1" : "display:table-cell" };
-                                }
-                            })() } });
+                    row = $DomUtils.xCreate({ tagName: "TR", content: { tagName: "TD", content: { tagName: "DIV", className: "d-fix-text-align", style: !dorado.Browser.webkit ? "zoom:1" : "display:table-cell" } } });
                     isNewRow = true;
                 }
                 else {
@@ -905,7 +888,7 @@
                 childNodeIndex++;
                 row.style.display = "";
                 cell = row.firstChild;
-                div = (dorado.Browser.msie && dorado.Browser.version < 8) ? cell : cell.firstChild;
+                div = cell.firstChild;
                 if (!this._stretch || control.getAttributeWatcher().getWritingTimes("width")) {
                     w = control._width;
                     if (w) {
@@ -949,12 +932,6 @@
                 }
                 if (!overflowed) {
                     this.renderControl(region, div, true, true);
-                    if (dorado.Browser.msie && dorado.Browser.version < 9 && control._rendered) {
-                        if (dorado.Browser.version < 8) {
-                            $fly(control.getDom()).addClass("d-fix-text-align");
-                        }
-                        row.appendChild(cell);
-                    }
                 }
                 else {
                     div.appendChild(fakeDom);
@@ -992,7 +969,7 @@
                 }
             }
         }, getFakeDomOffsetTop: function (fakeDom) {
-            let cell = (dorado.Browser.msie && dorado.Browser.version < 8) ? fakeDom.parentNode : fakeDom.parentNode.parentNode;
+            let cell = fakeDom.parentNode.parentNode;
             return cell.offsetTop;
         } });
 })();
@@ -1151,9 +1128,6 @@
                             w = realColWidths[region.colIndex];
                         }
                         region.width = w;
-                        if (dorado.Browser.msie && dorado.Browser.version < 8) {
-                            td.style.paddingTop = "0px";
-                        }
                         td.style.paddingBottom = (-region.autoHeightAdjust || 0) + "px";
                         let useControlWidth = region.control.getAttributeWatcher().getWritingTimes("width") && region.control._width !== "auto";
                         this.renderControl(region, td, !useControlWidth, false);
@@ -1302,12 +1276,7 @@
             if (this._stretchWidth || this.dynaColCount > 0) {
                 table.style.width = (containerWidth - $fly(table).edgeWidth()) + "px";
             }
-            if (dorado.Browser.msie && dorado.Browser.version < 8) {
-                table.style.margin = padding + "px";
-            }
-            else {
-                table.style.padding = padding + "px";
-            }
+            table.style.padding = padding + "px";
             containerWidth -= colPadding * (this._colWidths.length - 1);
             for (let i = 0; i < this._colWidths.length; i++) {
                 let w = this._colWidths[i];

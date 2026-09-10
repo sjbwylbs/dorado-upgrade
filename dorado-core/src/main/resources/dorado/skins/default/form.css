@@ -279,17 +279,12 @@
 .d-checkbox-readonly .icon.checked {
   background-position: -160px 0px;
 }
-.d-ie6 .d-checkbox .caption,
-.d-ie7 .d-checkbox .caption {
-  white-space: normal;
-}
 .d-checkbox .icon {
   background-image: url(form/checkbox.png);
 }
 /* radio-group */
 .d-radiogroup {
   overflow: visible;
-  *zoom: 1;
 }
 .d-radiogroup:before {
   content: "";
@@ -411,7 +406,6 @@
 }
 .d-form-element .form-content {
   display: block;
-  zoom: 1;
 }
 .d-form-element .form-content-right {
   height: 100%;
@@ -433,7 +427,3 @@
   width: 100%;
 }
 /* auto-form */
-.d-ie6 .d-auto-form,
-.d-ie7 .d-auto-form {
-  width: 100%;
-}

@@ -16,16 +16,13 @@
 .d-modern-scroller .slider {
   background: #000000;
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-modern-scroller-expand .track {
   background: #a1a1a1;
   opacity: 0.05;
-  filter: alpha(opacity=5);
 }
 .d-modern-scroller-expand .slider {
   opacity: 0.25;
-  filter: alpha(opacity=25);
 }
 .d-task-group-panel {
   position: absolute;
@@ -55,13 +52,11 @@
   padding: 4px;
   width: 200px;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-task-group-panel.d-main-task-indicator {
   padding: 8px;
   width: 300px;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-dragging-indicator {
   cursor: pointer;
@@ -72,14 +67,12 @@
   height: 24px;
   cursor: pointer;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-dragging-indicator .accept-icon {
   background-image: url(../../resources/icons/silk/tick.png);
   background-repeat: no-repeat;
   background-position: center center;
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-dragging-indicator .denied-icon {
   background-image: url(../../resources/icons/silk/denied.png);
@@ -89,7 +82,6 @@
 .d-dragging-indicator .content-container {
   position: absolute;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-dragging-indicator .default-content {
   width: 38px;

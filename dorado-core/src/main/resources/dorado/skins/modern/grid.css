@@ -241,19 +241,16 @@
   background-color: #ffffff;
   cursor: e-resize;
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-grid-col-resize-helper {
   border-left: 1px black solid;
   border-right: 1px black solid;
   background-color: grey;
   opacity: 0.25;
-  filter: alpha(opacity=25);
 }
 .d-grid-col-drag-helper {
   cursor: pointer;
   opacity: 0.8;
-  filter: alpha(opacity=80);
 }
 .d-grid-menu-sort-asc {
   line-height: 20px;
@@ -350,7 +347,6 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-grid .header-table .header-option-button:before {
   content: "\e601";
@@ -684,7 +680,6 @@
   width: 24px;
   height: 24px;
   opacity: 0.4;
-  filter: alpha(opacity=40);
   line-height: 20px;
   text-align: center;
   font-size: 14px;
@@ -699,5 +694,4 @@
 }
 .d-criterion-panel .d-criterion .delete-button-hover {
   opacity: 1;
-  filter: alpha(opacity=100);
 }

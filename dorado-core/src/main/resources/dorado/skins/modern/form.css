@@ -439,7 +439,6 @@
   height: 6px;
   background-color: rgba(42, 57, 79, 0.5);
   opacity: 0.5;
-  filter: alpha(opacity=50);
 }
 .d-checkbox:hover:before,
 .d-checkbox-focused:before {
@@ -544,7 +543,6 @@
   height: 8px;
   background-color: #2a394f;
   opacity: 0;
-  filter: alpha(opacity=0);
   -webkit-transition-duration: 0.3s;
   -moz-transition-duration: 0.3s;
   -ms-transition-duration: 0.3s;
@@ -563,7 +561,6 @@
 }
 .d-radio .icon.checked:before {
   opacity: 1;
-  filter: alpha(opacity=100);
 }
 .d-radio .text {
   color: #000000;
@@ -709,7 +706,6 @@
 }
 .d-form-element .form-content {
   display: block;
-  zoom: 1;
 }
 .d-form-element .form-content-right {
   height: 100%;

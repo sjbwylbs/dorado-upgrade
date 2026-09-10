@@ -8,11 +8,9 @@
         ? "webkit"
         : /firefox/i.test(navigator.userAgent)
             ? "Moz"
-            : /trident/i.test(navigator.userAgent)
-                ? "ms"
-                : "opera" in window
-                    ? "O"
-                    : "", isAndroid = /android/gi.test(navigator.appVersion), isIDevice = /iphone|ipad/gi.test(navigator.appVersion), isTouchPad = /hp-tablet/gi.test(navigator.appVersion), has3d = "WebKitCSSMatrix" in window && "m11" in new WebKitCSSMatrix(), hasTouch = "ontouchstart" in window && !isTouchPad, hasTransform = vendor + "Transform" in document.documentElement.style, hasTransitionEnd = ("on" + vendor === "Moz" ? "" : vendor + "transitionend") in window, transitionEndEvent = (vendor !== "Moz" ? vendor + "T" : "t") + "ransitionEnd", nextFrame = window.requestAnimationFrame ||
+            : "opera" in window
+                ? "O"
+                : "", isAndroid = /android/gi.test(navigator.appVersion), isIDevice = /iphone|ipad/gi.test(navigator.appVersion), isTouchPad = /hp-tablet/gi.test(navigator.appVersion), has3d = "WebKitCSSMatrix" in window && "m11" in new WebKitCSSMatrix(), hasTouch = "ontouchstart" in window && !isTouchPad, hasTransform = vendor + "Transform" in document.documentElement.style, hasTransitionEnd = ("on" + vendor === "Moz" ? "" : vendor + "transitionend") in window, transitionEndEvent = (vendor !== "Moz" ? vendor + "T" : "t") + "ransitionEnd", nextFrame = window.requestAnimationFrame ||
         window.webkitRequestAnimationFrame ||
         window.mozRequestAnimationFrame ||
         window.oRequestAnimationFrame ||

@@ -1537,12 +1537,7 @@ dorado.DataPipe.MONITOR = {
                     for (let key in observers) {
                         observer = observers[key];
                         if (observer.notifyObservers) {
-                            if (dorado.Browser.msie && dorado.Browser.version < 9) {
-                                observer.notifyObservers();
-                            }
-                            else {
-                                dorado.Toolkits.setDelayedAction(observer, "$refreshDelayTimerId", observer.notifyObservers, 0);
-                            }
+                            dorado.Toolkits.setDelayedAction(observer, "$refreshDelayTimerId", observer.notifyObservers, 0);
                         }
                     }
                 }

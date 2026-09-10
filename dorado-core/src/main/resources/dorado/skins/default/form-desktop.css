@@ -107,9 +107,6 @@
 .d-text-box .d-spinner-trigger .down-button .icon {
   background-image: url(form/spinner-trigger.png);
 }
-.d-ie .d-text-box .slots-container .text {
-  padding-top: 1px;
-}
 /* drop-down */
 .d-drop-down-box {
   border: 1px #a1a1a1 solid;

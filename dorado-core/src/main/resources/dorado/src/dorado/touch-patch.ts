@@ -8,11 +8,9 @@
 			? "webkit"
 			: /firefox/i.test(navigator.userAgent)
 				? "Moz"
-				: /trident/i.test(navigator.userAgent)
-					? "ms"
-					: "opera" in window
-						? "O"
-						: "",
+				: "opera" in window
+					? "O"
+					: "",
 		isAndroid = /android/gi.test(navigator.appVersion),
 		isIDevice = /iphone|ipad/gi.test(navigator.appVersion),
 		isTouchPad = /hp-tablet/gi.test(navigator.appVersion),
