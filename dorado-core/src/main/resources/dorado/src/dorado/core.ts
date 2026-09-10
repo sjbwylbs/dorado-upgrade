@@ -6564,7 +6564,7 @@ dorado.util.TaskGroupPanel = $extend(dorado.RenderableElement, {$className:"dora
     socket.connect(callback);
     return socket;
   };
-  jQuery(window).on("unload",function() {
+  jQuery(window).on("pagehide",function() {
     if (defaultSocketProtocol) {
       defaultSocketProtocol.destroy();
     }

@@ -4898,7 +4898,7 @@ let AUTO_APPEND_TO_TOPVIEW = true;
             dorado.fireOnInit();
             topView.onReady();
             let oldWidth = $fly(window).width(), oldHeight = $fly(window).height();
-            $fly(window).on("unload", function () {
+            $fly(window).on("pagehide", function () {
                 dorado.windowClosed = true;
                 if (!topView._destroyed) {
                     topView.destroy();
