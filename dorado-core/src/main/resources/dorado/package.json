@@ -12,7 +12,7 @@
   "devDependencies": {
     "@types/jquery": "^4.0.1",
     "@types/underscore": "^1.11.0",
-    "terser": "^5.48.0",
+    "terser": "^5.51.3",
     "typescript": "^6.0.3"
   }
 }
